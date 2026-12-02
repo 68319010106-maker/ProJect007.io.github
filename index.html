@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS COMMAND • ระบบแจ้งซ่อมอัจฉริยะ</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@600;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== พื้นหลัง 3D Hologram + Aurora + Cyber Grid + Canvas ===== -->
+  <div class="bg-animation">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+    <div class="holo-beam"></div>
+    <div class="hud-rings">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+      <div class="ring ring-4"></div>
+    </div>
+    <div class="perspective-wrap"><div class="perspective-grid"></div></div>
+    <canvas id="bg-canvas"></canvas>
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+    <div class="mouse-glow" id="mouse-glow"></div>
+  </div>
+
+  <!-- ===== ประตูมิติวาร์ป (Hyperspace Warp Portal) ===== -->
+  <div id="warp-overlay" class="warp-overlay">
+    <div class="warp-flash" id="warp-flash"></div>
+    <div class="warp-tunnel">
+      <div class="tunnel-ring r1"></div>
+      <div class="tunnel-ring r2"></div>
+      <div class="tunnel-ring r3"></div>
+      <div class="tunnel-ring r4"></div>
+    </div>
+    <div class="warp-hud-box">
+      <div class="warp-hud-text mono">
+        <i data-lucide="zap" class="icon-sm"></i>
+        <span id="warp-status-text">WARP DRIVE ENGAGED // ACCESS GRANTED</span>
+      </div>
+      <div class="warp-progress-track"><div class="warp-progress-fill" id="warp-progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== หน้าจอเข้าสู่ระบบ / สมัครสมาชิก (3D Cyber Auth) ===== -->
+  <div id="auth-section" class="auth-wrapper">
+    <div class="auth-orbital-system">
+      <div class="orbit-ring o1"></div>
+      <div class="orbit-ring o2"></div>
+      <div class="auth-vortex-bg"></div>
+    </div>
+
+    <div class="card glass spotlight-card tilt-card auth-card" id="auth-card">
+      <div class="card-laser"></div>
+      <div class="auth-scanner" id="auth-scanner"></div>
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+
+      <div class="auth-telemetry mono">
+        <span><i data-lucide="shield" class="icon-xs"></i> SECURE_V4.2</span>
+        <span class="telemetry-live"><span class="pulse-dot"></span> NODE_ONLINE</span>
+      </div>
+
+      <div class="auth-logo">
+        <div class="logo-box pulse-glow">
+          <i data-lucide="cpu" class="icon-logo"></i>
+        </div>
+        <span class="brand-tag orbitron">NEXUS // COMMAND</span>
+        <h1>ระบบแจ้งซ่อมอัจฉริยะ</h1>
+        <p>ยืนยันตัวตนเพื่อเปิดประตูมิติเข้าสู่ศูนย์ควบคุม</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-login">
+          <i data-lucide="log-in" class="icon-sm"></i> เข้าสู่ระบบ
+        </button>
+        <button type="button" class="auth-tab" id="tab-register">
+          <i data-lucide="user-plus" class="icon-sm"></i> สมัครสมาชิก
+        </button>
+      </div>
+
+      <!-- ฟอร์ม Login -->
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username"><i data-lucide="user" class="label-icon"></i> ชื่อผู้ใช้ (Username)</label>
+          <input type="text" id="login-username" placeholder="เช่น admin หรือชื่อผู้ใช้ของคุณ" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password"><i data-lucide="lock" class="label-icon"></i> รหัสผ่าน</label>
+          <input type="password" id="login-password" placeholder="กรอกรหัสผ่าน" required>
+        </div>
+        <button type="submit" class="btn-submit btn-cyber" id="login-btn">
+          <i data-lucide="zap" class="icon-sm"></i>
+          <span>เข้าสู่ระบบ (WARP IN)</span>
+        </button>
+
+        <div class="demo-hint">
+          <i data-lucide="terminal" class="icon-sm"></i>
+          <span>แอดมินเริ่มต้น: <strong class="mono">admin</strong> / รหัส: <strong class="mono">1234</strong></span>
+        </div>
+      </form>
+
+      <!-- ฟอร์ม Register -->
+      <form id="register-form" style="display: none;">
+        <div class="form-group">
+          <label for="reg-username"><i data-lucide="user" class="label-icon"></i> ชื่อผู้ใช้ (ภาษาอังกฤษ/ตัวเลข) *</label>
+          <input type="text" id="reg-username" placeholder="เช่น somchai" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password"><i data-lucide="key-round" class="label-icon"></i> รหัสผ่าน (อย่างน้อย 4 ตัว) *</label>
+          <input type="password" id="reg-password" minlength="4" placeholder="ตั้งรหัสผ่าน" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-fullname"><i data-lucide="id-card" class="label-icon"></i> ชื่อ-นามสกุล *</label>
+          <input type="text" id="reg-fullname" placeholder="เช่น สมชาย ใจดี" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-department"><i data-lucide="building-2" class="label-icon"></i> แผนก / ห้อง *</label>
+          <input type="text" id="reg-department" placeholder="เช่น ฝ่ายบัญชี / ห้อง 201" required>
+        </div>
+        <button type="submit" class="btn-submit btn-cyber" id="register-btn">
+          <i data-lucide="user-plus" class="icon-sm"></i>
+          <span>ยืนยันการสมัครสมาชิก</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== หน้า Dashboard หลัก ===== -->
+  <div id="app-section" class="container" style="display: none;">
+    <!-- แถบควบคุมบนสุด -->
+    <div class="top-bar">
+      <div class="status-group">
+        <div class="header-badge">
+          <span class="pulse-dot"></span>
+          <i data-lucide="database" class="icon-sm"></i>
+          <span class="mono">CLOUD DB • CONNECTED</span>
+        </div>
+        <div class="clock-pill mono">
+          <i data-lucide="activity" class="icon-sm" style="color:#38bdf8;"></i>
+          <span id="live-clock">--:--:--</span>
+        </div>
+        <button type="button" class="sound-pill mono" id="sound-toggle" title="เปิด/ปิดเสียงเอฟเฟกต์">
+          <i data-lucide="volume-2" class="icon-sm" id="sound-icon"></i>
+          <span id="sound-label">SFX: ON</span>
+        </button>
+      </div>
+
+      <div class="user-bar glass-pill">
+        <div class="user-info">
+          <div class="avatar-ring">
+            <i data-lucide="user-circle-2" class="user-avatar-icon"></i>
+          </div>
+          <span id="user-fullname">-</span>
+          <span id="user-role-badge" class="role-badge">-</span>
+        </div>
+        <button type="button" class="btn-logout" id="logout-btn">
+          <i data-lucide="log-out"></i> <span>ออกจากระบบ</span>
+        </button>
+      </div>
+    </div>
+
+    <header class="header">
+      <div class="header-title-wrap">
+        <div class="logo-box pulse-glow">
+          <i data-lucide="wrench" class="icon-logo"></i>
+        </div>
+        <div>
+          <span class="brand-tag orbitron">NEXUS // MAINTENANCE COMMAND CENTER</span>
+          <h1>ระบบแจ้งซ่อมอัจฉริยะ</h1>
+          <p>ศูนย์บัญชาการแจ้งซ่อมและติดตามสถานะงานแบบเรียลไทม์</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- การ์ดสถิติพร้อมเกจวัดวงกลม SVG -->
+    <section class="stats-grid">
+      <div class="stat-card spotlight-card tilt-card total">
+        <div class="stat-card-inner">
+          <div>
+            <span class="stat-tag mono">TOTAL TICKETS</span>
+            <div class="stat-label">งานแจ้งซ่อมทั้งหมด</div>
+            <div class="stat-value orbitron" id="stat-total">0</div>
+          </div>
+          <div class="radial-gauge">
+            <svg viewBox="0 0 54 54">
+              <circle class="gauge-bg" cx="27" cy="27" r="22"></circle>
+              <circle class="gauge-fill" cx="27" cy="27" r="22" style="stroke-dashoffset: 0;"></circle>
+            </svg>
+            <i data-lucide="layers" class="gauge-icon"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card spotlight-card tilt-card pending">
+        <div class="stat-card-inner">
+          <div>
+            <span class="stat-tag mono">PENDING</span>
+            <div class="stat-label">รอดำเนินการ</div>
+            <div class="stat-value orbitron" id="stat-pending">0</div>
+          </div>
+          <div class="radial-gauge">
+            <svg viewBox="0 0 54 54">
+              <circle class="gauge-bg" cx="27" cy="27" r="22"></circle>
+              <circle class="gauge-fill" id="ring-pending" cx="27" cy="27" r="22"></circle>
+            </svg>
+            <i data-lucide="clock" class="gauge-icon"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card spotlight-card tilt-card progress">
+        <div class="stat-card-inner">
+          <div>
+            <span class="stat-tag mono">IN PROGRESS</span>
+            <div class="stat-label">กำลังดำเนินการซ่อม</div>
+            <div class="stat-value orbitron" id="stat-progress">0</div>
+          </div>
+          <div class="radial-gauge">
+            <svg viewBox="0 0 54 54">
+              <circle class="gauge-bg" cx="27" cy="27" r="22"></circle>
+              <circle class="gauge-fill" id="ring-progress" cx="27" cy="27" r="22"></circle>
+            </svg>
+            <i data-lucide="settings" class="gauge-icon spin-slow"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card spotlight-card tilt-card done">
+        <div class="stat-card-inner">
+          <div>
+            <span class="stat-tag mono">COMPLETED</span>
+            <div class="stat-label">ซ่อมเสร็จสิ้นแล้ว</div>
+            <div class="stat-value orbitron" id="stat-done">0</div>
+          </div>
+          <div class="radial-gauge">
+            <svg viewBox="0 0 54 54">
+              <circle class="gauge-bg" cx="27" cy="27" r="22"></circle>
+              <circle class="gauge-fill" id="ring-done" cx="27" cy="27" r="22"></circle>
+            </svg>
+            <i data-lucide="check-circle-2" class="gauge-icon"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- แถบวิเคราะห์หมวดหมู่แบบ Real-time -->
+    <section class="card glass telemetry-strip">
+      <div class="telemetry-title mono">
+        <i data-lucide="bar-chart-3" class="icon-sm" style="color:#38bdf8;"></i>
+        <span>CATEGORY TELEMETRY</span>
+      </div>
+      <div class="category-bars" id="category-bars"></div>
+    </section>
+
+    <main class="main-grid">
+      <!-- ฟอร์มแจ้งซ่อม -->
+      <section class="card glass spotlight-card form-section">
+        <div class="card-laser"></div>
+        <div class="corner tl"></div><div class="corner tr"></div>
+
+        <div class="card-header">
+          <div class="card-icon blue"><i data-lucide="file-plus-2"></i></div>
+          <div>
+            <h2>เปิด Ticket แจ้งซ่อม</h2>
+            <span class="sub-title">ข้อมูลจะถูกส่งเข้าฐานข้อมูลและแจ้งเตือน LINE</span>
+          </div>
+        </div>
+
+        <form id="ticket-form">
+          <div class="form-group">
+            <label for="requester"><i data-lucide="user" class="label-icon"></i> ชื่อผู้แจ้ง *</label>
+            <input type="text" id="requester" required>
+          </div>
+          <div class="form-group">
+            <label for="department"><i data-lucide="building-2" class="label-icon"></i> แผนก / ห้อง *</label>
+            <input type="text" id="department" required>
+          </div>
+
+          <div class="form-group">
+            <label for="category"><i data-lucide="tag" class="label-icon"></i> หมวดหมู่อุปกรณ์</label>
+            <select id="category">
+              <option value="ไอที/คอมพิวเตอร์">ไอที/คอมพิวเตอร์</option>
+              <option value="ไฟฟ้า/แสงสว่าง">ไฟฟ้า/แสงสว่าง</option>
+              <option value="แอร์/ประปา">แอร์/ประปา</option>
+              <option value="เฟอร์นิเจอร์/อาคาร">เฟอร์นิเจอร์/อาคาร</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label><i data-lucide="alert-triangle" class="label-icon"></i> ระดับความเร่งด่วน</label>
+            <input type="hidden" id="priority" value="ปานกลาง">
+            <div class="priority-selector">
+              <button type="button" class="priority-pill" data-value="ต่ำ">
+                <i data-lucide="shield"></i> ต่ำ
+              </button>
+              <button type="button" class="priority-pill active" data-value="ปานกลาง">
+                <i data-lucide="alert-circle"></i> ปานกลาง
+              </button>
+              <button type="button" class="priority-pill" data-value="ด่วนมาก">
+                <i data-lucide="flame"></i> ด่วนมาก
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="title"><i data-lucide="wrench" class="label-icon"></i> หัวข้อปัญหา / อุปกรณ์ที่เสีย *</label>
+            <input type="text" id="title" placeholder="เช่น เครื่องปริ้นเตอร์ไม่ทำงาน" required>
+          </div>
+          <div class="form-group">
+            <label for="description"><i data-lucide="align-left" class="label-icon"></i> รายละเอียดเพิ่มเติม</label>
+            <textarea id="description" rows="3" placeholder="ระบุอาการเบื้องต้น..."></textarea>
+          </div>
+          <button type="submit" class="btn-submit btn-cyber" id="submit-btn">
+            <i data-lucide="send" class="icon-sm"></i>
+            <span>ส่งแจ้งซ่อม & แจ้งเตือน LINE</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- รายการ Ticket -->
+      <section class="card glass spotlight-card list-section">
+        <div class="card-laser"></div>
+        <div class="corner tl"></div><div class="corner tr"></div>
+
+        <div class="list-header">
+          <div class="card-header" style="margin-bottom: 0;">
+            <div class="card-icon purple"><i data-lucide="clipboard-list"></i></div>
+            <div>
+              <h2 id="list-heading">รายการแจ้งซ่อม</h2>
+              <span class="sub-title">ติดตามความคืบหน้าได้แบบเรียลไทม์</span>
+            </div>
+          </div>
+
+          <div class="filters">
+            <div class="search-box">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="search-input" placeholder="ค้นหา Ticket / ชื่อ...">
+            </div>
+            <select id="filter-status">
+              <option value="ทั้งหมด">สถานะ: ทั้งหมด</option>
+              <option value="รอดำเนินการ">รอดำเนินการ</option>
+              <option value="กำลังซ่อม">กำลังซ่อม</option>
+              <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="ticket-list" class="ticket-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script src="script.js"></script>
+</body>
+</html>
